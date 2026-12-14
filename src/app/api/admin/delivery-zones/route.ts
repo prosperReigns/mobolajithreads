@@ -23,7 +23,7 @@ export async function POST(request:Request){
  const data=parsed.data;
  if(data.fulfilmentType==="NATIONWIDE_DELIVERY"&&data.state)return NextResponse.json({error:"Nationwide zones should not be restricted to one state."},{status:400});
  try{
-  const zone=await prisma.deliveryZone.create({data:{...data,lgas:data.lgas.length?data.lgas:null}});
+  const zone=await prisma.deliveryZone.create({data:{name:data.name,fulfilmentType:data.fulfilmentType,state:data.state||null,...(data.lgas.length?{lgas:data.lgas}:{}),fee:data.fee}});
   return NextResponse.json({zone},{status:201});
  }catch{return NextResponse.json({error:"The delivery zone could not be created."},{status:500});}
 }
