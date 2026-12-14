@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminProductsPage() {
   await requireAdmin();
   const [categories, products] = await Promise.all([
-    prisma.productCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, slug: true, isActive: true } }),
+    prisma.productCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, slug: true, isActive: true, sortOrder: true } }),
     prisma.product.findMany({
       include: {
         category: { select: { name: true } },
