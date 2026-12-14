@@ -517,3 +517,20 @@ model OrderReturn {
   @@index([orderId,status])
   @@index([customerId,requestedAt])
 }
+
+
+model LookbookEntry {
+  id String @id @default(cuid())
+  title String
+  slug String @unique
+  description String? @db.Text
+  imageUrl String
+  publicId String? @db.VarChar(255)
+  altText String?
+  collection String?
+  isPublished Boolean @default(false)
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([isPublished,sortOrder])
+}
