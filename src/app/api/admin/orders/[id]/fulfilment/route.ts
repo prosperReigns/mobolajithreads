@@ -56,7 +56,7 @@ export async function PATCH(request: Request, context: Context) {
 
       const nextOrderStatus = input.status ?? (input.deliveryStatus === "DELIVERED" && order.status === "DISPATCHED" ? "COMPLETED" : undefined);
       const updated = nextOrderStatus && nextOrderStatus !== order.status
-        ? await tx.order.update({ where: { id }, data: { status: nextOrderStatus } })
+        ? await tx.order.update({ where: { id }, data: { status: nextOrderStatus, ...(nextOrderStatus === "COMPLETED" ? { completedAt: new Date() } : {}) } })
         : order;
       await tx.notification.create({ data: {
         userId: order.customerId,
