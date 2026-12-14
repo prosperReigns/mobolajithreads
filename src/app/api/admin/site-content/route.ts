@@ -27,6 +27,6 @@ export async function PUT(request:Request){
  const user=await getCurrentUser();if(!user||user.role!=="ADMIN")return NextResponse.json({error:"Administrator access required."},{status:403});
  const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Check the website content fields and contact details."},{status:400});
  const profile=parsed.data;
- try{await prisma.siteSetting.upsert({where:{key:"site_profile"},create:{key:"site_profile",value:profile},update:{value:profile}});return NextResponse.json({profile,message:"Website profile saved."});}
+ try{await prisma.siteSetting.upsert({where:{key:"site_profile"},create:{key:"site_profile",value:profile as never},update:{value:profile as never}});return NextResponse.json({profile,message:"Website profile saved."});}
  catch{return NextResponse.json({error:"Website profile could not be saved."},{status:500});}
 }
