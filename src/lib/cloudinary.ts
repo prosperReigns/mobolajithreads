@@ -11,10 +11,9 @@ function sign(parameters: Record<string, string>, secret: string) {
   const payload = Object.keys(parameters).sort().map(key => `${key}=${parameters[key]}`).join("&") + secret;
   return createHash("sha1").update(payload).digest("hex");
 }
-export async function uploadProductImage(file: File, productId: string) {
+async function uploadImage(file: File, folder: string) {
   const settings = config();
   const timestamp = Math.floor(Date.now() / 1000).toString();
-  const folder = `mobolaji-threads/products/${productId}`;
   const signature = sign({ folder, timestamp }, settings.apiSecret);
   const body = new FormData();
   body.append("file", file, file.name);
@@ -26,6 +25,12 @@ export async function uploadProductImage(file: File, productId: string) {
   const data = await response.json().catch(() => null) as { secure_url?: string; public_id?: string; error?: { message?: string } } | null;
   if (!response.ok || !data?.secure_url || !data.public_id) throw new Error(data?.error?.message ?? "Cloudinary could not store this image.");
   return { url: data.secure_url, publicId: data.public_id };
+}
+export function uploadProductImage(file: File, productId: string) {
+  return uploadImage(file, `mobolaji-threads/products/${productId}`);
+}
+export function uploadTailoringReference(file: File, customerId: string) {
+  return uploadImage(file, `mobolaji-threads/tailoring-references/${customerId}`);
 }
 export async function deleteCloudinaryImage(publicId: string) {
   const settings = config();
