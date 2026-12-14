@@ -46,16 +46,17 @@ export async function PATCH(request: Request, context: Context) {
           ...(input.trackingReference !== undefined ? { trackingReference: input.trackingReference || null } : {}),
           ...(input.estimatedAt !== undefined ? { estimatedAt: input.estimatedAt ? new Date(input.estimatedAt) : null } : {}),
           ...(input.notes !== undefined ? { notes: input.notes || null } : {}),
-          ...(input.deliveryStatus ? { status: input.deliveryStatus } : {}),
-          ...(input.deliveryStatus === "DISPATCHED" ? { dispatchedAt: new Date() } : {}),
+          ...(input.deliveryStatus ? { status: input.deliveryStatus } : input.status === "DISPATCHED" ? { status: "DISPATCHED" as const } : {}),
+          ...(input.deliveryStatus === "DISPATCHED" || input.status === "DISPATCHED" ? { dispatchedAt: new Date() } : {}),
           ...(input.deliveryStatus === "DELIVERED" ? { deliveredAt: new Date() } : {}),
         };
         if (order.delivery) await tx.delivery.update({ where: { orderId: id }, data: deliveryData });
         else await tx.delivery.create({ data: { orderId: id, ...deliveryData } });
       }
 
-      const updated = input.status && input.status !== order.status
-        ? await tx.order.update({ where: { id }, data: { status: input.status } })
+      const nextOrderStatus = input.status ?? (input.deliveryStatus === "DELIVERED" && order.status === "DISPATCHED" ? "COMPLETED" : undefined);
+      const updated = nextOrderStatus && nextOrderStatus !== order.status
+        ? await tx.order.update({ where: { id }, data: { status: nextOrderStatus } })
         : order;
       await tx.notification.create({ data: {
         userId: order.customerId,
