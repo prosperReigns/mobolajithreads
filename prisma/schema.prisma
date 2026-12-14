@@ -524,7 +524,7 @@ model LookbookEntry {
   title String
   slug String @unique
   description String? @db.Text
-  imageUrl String
+  imageUrl String @db.Text
   publicId String? @db.VarChar(255)
   altText String?
   collection String?
