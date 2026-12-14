@@ -21,9 +21,30 @@ const schema = z.object({
 function orderNumber() {
   return "MT-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(3).toString("hex").toUpperCase();
 }
+async function releaseExpired(tx: any) {
+  const now = new Date();
+  const expired = await tx.inventoryReservation.findMany({
+    where: { status: "ACTIVE", expiresAt: { lte: now } },
+    select: { id: true, orderId: true, variantId: true, quantity: true },
+  });
+  for (const reservation of expired) {
+    const changed = await tx.inventoryReservation.updateMany({
+      where: { id: reservation.id, status: "ACTIVE" },
+      data: { status: "RELEASED", releasedAt: now },
+    });
+    if (changed.count === 1) {
+      await tx.productVariant.update({ where: { id: reservation.variantId }, data: { stockQuantity: { increment: reservation.quantity } } });
+    }
+  }
+  const orderIds = [...new Set(expired.map((item: { orderId: string }) => item.orderId))];
+  if (orderIds.length) {
+    await tx.order.updateMany({ where: { id: { in: orderIds }, status: "PENDING_PAYMENT" }, data: { status: "CANCELLED" } });
+  }
+}
 export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== "CUSTOMER") return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+  await prisma.$transaction(tx => releaseExpired(tx));
   const [addresses,zones] = await Promise.all([
     prisma.address.findMany({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
     prisma.deliveryZone.findMany({ where: { isActive: true }, orderBy: [{ fulfilmentType: "asc" }, { fee: "asc" }] }),
@@ -44,6 +65,7 @@ export async function POST(request: Request) {
   if ([...quantities.values()].some(quantity => quantity > 20)) return NextResponse.json({ error: "A maximum of 20 units per product option can be ordered." }, { status: 400 });
   try {
     const result = await prisma.$transaction(async tx => {
+      await releaseExpired(tx);
       const variantIds = [...quantities.keys()];
       const variants = await tx.productVariant.findMany({
         where: { id: { in: variantIds }, isActive: true, product: { status: "PUBLISHED" } },
