@@ -1,3 +1,5 @@
-import Link from "next/link";
-export const metadata={title:"Shopping Bag"};
-export default function CartPage(){return <><section className="page-hero"><p className="eyebrow">Your selection</p><h1>Your shopping bag</h1><p>Your selected pieces will appear here.</p></section><section className="content-section container"><div className="product-empty"><h2 style={{fontFamily:"var(--serif)",fontWeight:400,color:"var(--ink)"}}>Your bag is waiting for something special.</h2><p>Browse the collection and add a piece you love.</p><Link className="button" href="/shop">Continue shopping</Link></div></section></>}
+import { CartPageContent } from "@/components/cart/cart-page";
+export const metadata = { title: "Shopping Bag" };
+export default function CartPage() {
+  return <><section className="page-hero"><p className="eyebrow">Your selection</p><h1>Your shopping bag</h1><p>Review your selected pieces before checkout.</p></section><CartPageContent /></>;
+}
