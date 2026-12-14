@@ -61,8 +61,8 @@ export async function PATCH(request: Request, context: Context) {
       await tx.notification.create({ data: {
         userId: order.customerId,
         title: "Order update",
-        message: input.status && input.status !== order.status
-          ? `Your order ${order.orderNumber} is now ${input.status.replaceAll("_"," ").toLowerCase()}.`
+        message: nextOrderStatus && nextOrderStatus !== order.status
+          ? `Your order ${order.orderNumber} is now ${nextOrderStatus.replaceAll("_"," ").toLowerCase()}.`
           : `Your order ${order.orderNumber} delivery information has been updated.`,
         link: `/account/orders/${order.id}`,
       } });
