@@ -20,7 +20,7 @@ export function TailoringCancellationForm({ requestId }: { requestId: string }) 
   }
   return <div className="mt-4 border-t border-[#eee9df] pt-4">
     <h3 className="text-sm font-semibold">Request cancellation</h3>
-    <p className="mt-1 text-xs text-[#77736b]">Within 24 hours of the first confirmed deposit: full deposit refund. After 24 hours: two-thirds of the deposit is refundable and one-third is retained. All requests require administrator approval.</p>
+    <p className="mt-1 text-xs text-[#77736b]">Within 24 hours of accepting the quotation and placing the order: full deposit refund. After 24 hours: two-thirds of the deposit is refundable and one-third is retained. All requests require administrator approval.</p>
     <textarea value={reason} onChange={event => setReason(event.target.value)} rows={3} maxLength={1500} placeholder="Tell us why you need to cancel..." className="mt-3 w-full border border-[#d8d0c3] bg-white p-3 text-sm" />
     <button type="button" disabled={busy || reason.trim().length < 10} onClick={submit} className="button mt-3 disabled:opacity-50">{busy ? "Submitting..." : "Submit cancellation request"}</button>
     {message && <p className="mt-2 text-xs" role="status">{message}</p>}
