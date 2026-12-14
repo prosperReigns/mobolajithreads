@@ -28,9 +28,9 @@ export async function POST(request: Request, { params }: Props) {
 
       const paidPayments = quote.payments;
       const depositPaid = paidPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
-      const firstPaymentAt = paidPayments.find(payment => payment.paidAt)?.paidAt ?? null;
-      const policyWindowEndsAt = firstPaymentAt ? new Date(firstPaymentAt.getTime() + 24 * 60 * 60 * 1000) : new Date();
-      const withinWindow = Boolean(firstPaymentAt && Date.now() <= policyWindowEndsAt.getTime());
+      const orderPlacedAt = quote.acceptedAt;
+      const policyWindowEndsAt = orderPlacedAt ? new Date(orderPlacedAt.getTime() + 24 * 60 * 60 * 1000) : new Date();
+      const withinWindow = Boolean(orderPlacedAt && Date.now() <= policyWindowEndsAt.getTime());
       const refundAmount = withinWindow ? depositPaid : Math.round((depositPaid * 2 / 3) * 100) / 100;
       const retainedAmount = Math.round((depositPaid - refundAmount) * 100) / 100;
 
