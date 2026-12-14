@@ -81,6 +81,12 @@ enum ReservationStatus {
   RELEASED
 }
 
+enum CancellationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum DeliveryStatus {
   PENDING
   PREPARING
@@ -107,6 +113,7 @@ model User {
   measurementProfiles MeasurementProfile[]
   notifications Notification[]
   verifiedPayments Payment[] @relation("PaymentVerifier")
+  reviewedTailoringCancellations TailoringCancellation[] @relation("TailoringCancellationReviewer")
   reviews ProductReview[]
   inventoryAdjustments InventoryAdjustment[]
 }
@@ -279,6 +286,7 @@ model TailoringRequest {
   customer User @relation(fields:[customerId], references:[id], onDelete:Restrict)
   quotes TailoringQuote[]
   updates TailoringUpdate[]
+  cancellations TailoringCancellation[]
   @@index([customerId,createdAt])
   @@index([status,createdAt])
 }
@@ -310,6 +318,7 @@ model TailoringQuote {
   createdAt DateTime @default(now())
   request TailoringRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
   payments Payment[]
+  cancellations TailoringCancellation[]
   @@index([requestId,status])
 }
 
@@ -445,4 +454,28 @@ model TailoringUpdate {
   createdAt DateTime @default(now())
   request TailoringRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
   @@index([requestId,createdAt])
+}
+
+
+model TailoringCancellation {
+  id String @id @default(cuid())
+  requestId String
+  quoteId String
+  customerId String
+  reason String @db.Text
+  status CancellationStatus @default(PENDING)
+  depositPaid Decimal @db.Decimal(12,2)
+  refundAmount Decimal @db.Decimal(12,2)
+  retainedAmount Decimal @db.Decimal(12,2)
+  policyWindowEndsAt DateTime
+  requestedAt DateTime @default(now())
+  reviewedById String?
+  reviewedAt DateTime?
+  adminNote String? @db.Text
+  request TailoringRequest @relation(fields:[requestId], references:[id], onDelete:Restrict)
+  quote TailoringQuote @relation(fields:[quoteId], references:[id], onDelete:Restrict)
+  customer User @relation(fields:[customerId], references:[id], onDelete:Restrict)
+  reviewedBy User? @relation("TailoringCancellationReviewer", fields:[reviewedById], references:[id], onDelete:SetNull)
+  @@index([requestId,status])
+  @@index([customerId,requestedAt])
 }
