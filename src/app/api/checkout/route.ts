@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/../generated/prisma/client";
 import { getCurrentUser } from "@/lib/auth/current-user";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ const schema = z.object({
 function orderNumber() {
   return "MT-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(3).toString("hex").toUpperCase();
 }
-async function releaseExpired(tx: any) {
+async function releaseExpired(tx: Prisma.TransactionClient) {
   const now = new Date();
   const expired = await tx.inventoryReservation.findMany({
     where: { status: "ACTIVE", expiresAt: { lte: now } },
