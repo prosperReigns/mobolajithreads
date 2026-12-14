@@ -1,0 +1,23 @@
+CREATE TABLE `TailoringCancellation` (
+  `id` VARCHAR(191) NOT NULL,
+  `requestId` VARCHAR(191) NOT NULL,
+  `quoteId` VARCHAR(191) NOT NULL,
+  `customerId` VARCHAR(191) NOT NULL,
+  `reason` TEXT NOT NULL,
+  `status` ENUM('PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'PENDING',
+  `depositPaid` DECIMAL(12,2) NOT NULL,
+  `refundAmount` DECIMAL(12,2) NOT NULL,
+  `retainedAmount` DECIMAL(12,2) NOT NULL,
+  `policyWindowEndsAt` DATETIME(3) NOT NULL,
+  `requestedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `reviewedById` VARCHAR(191) NULL,
+  `reviewedAt` DATETIME(3) NULL,
+  `adminNote` TEXT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `TailoringCancellation_requestId_status_idx` (`requestId`, `status`),
+  INDEX `TailoringCancellation_customerId_requestedAt_idx` (`customerId`, `requestedAt`),
+  CONSTRAINT `TailoringCancellation_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `TailoringRequest` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `TailoringCancellation_quoteId_fkey` FOREIGN KEY (`quoteId`) REFERENCES `TailoringQuote` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `TailoringCancellation_customerId_fkey` FOREIGN KEY (`customerId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `TailoringCancellation_reviewedById_fkey` FOREIGN KEY (`reviewedById`) REFERENCES `User` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
