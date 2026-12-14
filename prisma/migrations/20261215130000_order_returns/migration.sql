@@ -1,3 +1,5 @@
+ALTER TABLE `Order` ADD COLUMN `completedAt` DATETIME(3) NULL;
+
 CREATE TABLE `OrderReturn` (
   `id` VARCHAR(191) NOT NULL,
   `orderId` VARCHAR(191) NOT NULL,
