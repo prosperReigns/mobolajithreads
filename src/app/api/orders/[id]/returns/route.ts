@@ -17,7 +17,7 @@ export async function POST(request:Request,context:Context){
    if(!completedAt)return {error:"NO_DELIVERY_DATE"} as const;
    const deadline=new Date(completedAt.getTime()+72*60*60*1000);
    if(Date.now()>deadline.getTime())return {error:"WINDOW_CLOSED"} as const;
-   const existing=await tx.orderReturn.findFirst({where:{orderId:id,status:{in:["PENDING","APPROVED","RECEIVED"]}}});
+   const existing=await tx.orderReturn.findFirst({where:{orderId:id,status:{in:["PENDING","APPROVED","RECEIVED","COMPLETED"]}}});
    if(existing)return {error:"ALREADY_REQUESTED"} as const;
    const returnRequest=await tx.orderReturn.create({data:{orderId:id,customerId:customer.id,type:parsed.data.type,reason:parsed.data.reason,conditionConfirmed:true}});
    const admin=await tx.user.findFirst({where:{role:"ADMIN",status:"ACTIVE"},select:{id:true}});
