@@ -5,11 +5,11 @@ export function ProductImages({ productId, images, onSaved }: { productId: strin
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function upload(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage("");
+    event.preventDefault(); const form = event.currentTarget; setBusy(true); setMessage("");
     try {
-      const response = await fetch(`/api/catalog/products/${productId}/images`, { method: "POST", body: new FormData(event.currentTarget) });
+      const response = await fetch(`/api/catalog/products/${productId}/images`, { method: "POST", body: new FormData(form) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error);
-      event.currentTarget.reset(); setMessage("Image uploaded to Cloudinary."); onSaved();
+      form.reset(); setMessage("Image uploaded to Cloudinary."); onSaved();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Image upload failed."); } finally { setBusy(false); }
   }
   async function updateImage(image: ImageItem, action: "primary" | "delete") {
