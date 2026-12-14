@@ -26,6 +26,7 @@ export async function POST(request: Request, { params }: Props) {
       if (changed.count !== 1) return { error: "ALREADY_REVIEWED" } as const;
 
       if (approved) {
+        await tx.payment.updateMany({ where: { tailoringQuoteId: cancellation.quoteId, status: "REQUIRES_VERIFICATION" }, data: { status: "FAILED", verifiedById: admin.id, verifiedAt: new Date() } });
         await tx.tailoringRequest.update({ where: { id: cancellation.requestId }, data: { status: "CANCELLED" } });
         await tx.tailoringUpdate.create({ data: {
           requestId: cancellation.requestId, status: "CANCELLED",
