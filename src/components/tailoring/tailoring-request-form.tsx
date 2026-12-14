@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 const field = "mt-2 w-full border border-[#d8d0c3] bg-[#fffefa] px-3 py-3 text-sm outline-none focus:border-[#a77a43]";
-export function TailoringRequestForm({ signedIn }: { signedIn: boolean }) {
+export function TailoringRequestForm({ signedIn, initialInspiration = "" }: { signedIn: boolean; initialInspiration?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
@@ -35,7 +35,7 @@ export function TailoringRequestForm({ signedIn }: { signedIn: boolean }) {
       <input className={field} name="clothingType" required minLength={2} maxLength={120} placeholder="e.g. Senator two-piece, Agbada, suit" />
     </label>
     <label className="text-sm">Describe your design
-      <textarea className={field} name="designDescription" required minLength={20} maxLength={5000} rows={5} placeholder="Describe the style, fabric, colour, fit, occasion and any details that matter to you." />
+      <textarea className={field} name="designDescription" required minLength={20} maxLength={5000} rows={5} defaultValue={initialInspiration ? `I would like to use “${initialInspiration}” from the Mobolaji Threads lookbook as inspiration. Please discuss a bespoke interpretation with me. ` : ""} placeholder="Describe the style, fabric, colour, fit, occasion and any details that matter to you." />
     </label>
     <label className="text-sm">Reference photographs (optional, up to 5)
       <input className={field} type="file" name="references" accept="image/jpeg,image/png,image/webp,image/avif" multiple />
