@@ -29,6 +29,9 @@ async function uploadImage(file: File, folder: string) {
 export function uploadProductImage(file: File, productId: string) {
   return uploadImage(file, `mobolaji-threads/products/${productId}`);
 }
+export function uploadLookbookImage(file: File, entrySlug: string) {
+  return uploadImage(file, `mobolaji-threads/lookbook/${entrySlug}`);
+}
 export function uploadTailoringReference(file: File, customerId: string) {
   return uploadImage(file, `mobolaji-threads/tailoring-references/${customerId}`);
 }
