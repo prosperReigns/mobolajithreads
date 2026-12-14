@@ -1,7 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import type { UserRole } from "../../generated/prisma/client";
+import type { UserRole } from "../../../generated/prisma/client";
 
 const COOKIE_NAME = "mt_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
