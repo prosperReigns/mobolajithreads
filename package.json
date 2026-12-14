@@ -14,12 +14,15 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "admin:create": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.0.0",
     "@prisma/client": "^7.0.0",
+    "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
+    "jose": "^6.1.0",
     "lucide-react": "^0.468.0",
     "mariadb": "^3.4.0",
     "next": "^16.0.0",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -38,6 +42,7 @@
     "eslint-config-next": "^16.0.0",
     "prisma": "^7.0.0",
     "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }
 }
