@@ -1,0 +1,2 @@
+export const metadata={title:"Terms and Conditions"};
+export default function TermsPage(){return <><section className="page-hero"><p className="eyebrow">The details</p><h1>Terms and conditions</h1><p>Terms governing the use of the Mobolaji Threads website and services.</p></section><section className="content-section container"><div className="prose"><p>This page is a launch placeholder. Final terms, including ordering, payment, cancellations, privacy and dispute handling, must be reviewed and approved by the business before publication.</p></div></section></>}
