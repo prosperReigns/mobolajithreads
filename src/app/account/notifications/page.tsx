@@ -1,0 +1,2 @@
+export const metadata={title:"Notifications"};
+export default function NotificationsPage(){return <><section className="page-hero"><p className="eyebrow">Stay up to date</p><h1>Your notifications</h1><p>Order, payment, tailoring and delivery updates in one place.</p></section><section className="content-section container"><div className="product-empty">You do not have any notifications yet.</div></section></>}

@@ -35,6 +35,11 @@ enum FulfilmentType {
   LAGOS_DELIVERY
   NATIONWIDE_DELIVERY
 }
+enum OrderOrigin {
+  ONLINE_STORE
+  PHYSICAL_STORE
+}
+
 enum PaymentMethod {
   PAYSTACK
   BANK_TRANSFER
@@ -96,6 +101,7 @@ model User {
   measurementProfiles MeasurementProfile[]
   notifications Notification[]
   verifiedPayments Payment[] @relation("PaymentVerifier")
+  reviews ProductReview[]
 }
 
 model Address {
@@ -148,6 +154,7 @@ model Product {
   variants ProductVariant[]
   images ProductImage[]
   orderItems OrderItem[]
+  reviews ProductReview[]
   @@index([categoryId,status])
 }
 
@@ -183,6 +190,7 @@ model Order {
   addressId String?
   status OrderStatus @default(PENDING_PAYMENT)
   fulfilmentType FulfilmentType
+  origin OrderOrigin @default(ONLINE_STORE)
   preferredDeliveryAt DateTime?
   subtotal Decimal @db.Decimal(12,2)
   discountTotal Decimal @default(0) @db.Decimal(12,2)
@@ -196,6 +204,7 @@ model Order {
   address Address? @relation(fields:[addressId], references:[id], onDelete:SetNull)
   items OrderItem[]
   payments Payment[]
+  reviews ProductReview[]
   delivery Delivery?
   @@index([customerId,createdAt])
   @@index([status,createdAt])
@@ -222,6 +231,7 @@ model OrderItem {
 model Payment {
   id String @id @default(cuid())
   orderId String?
+  tailoringQuoteId String?
   method PaymentMethod
   status PaymentStatus @default(PENDING)
   amount Decimal @db.Decimal(12,2)
@@ -233,6 +243,7 @@ model Payment {
   paidAt DateTime?
   createdAt DateTime @default(now())
   order Order? @relation(fields:[orderId], references:[id], onDelete:Restrict)
+  tailoringQuote TailoringQuote? @relation(fields:[tailoringQuoteId], references:[id], onDelete:Restrict)
   verifiedBy User? @relation("PaymentVerifier", fields:[verifiedById], references:[id], onDelete:SetNull)
   @@index([orderId,status])
 }
@@ -281,6 +292,7 @@ model TailoringQuote {
   acceptedAt DateTime?
   createdAt DateTime @default(now())
   request TailoringRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
+  payments Payment[]
   @@index([requestId,status])
 }
 
@@ -337,4 +349,21 @@ model Faq {
   sortOrder Int @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ProductReview {
+  id String @id @default(cuid())
+  productId String
+  userId String
+  orderId String
+  rating Int
+  title String?
+  comment String? @db.Text
+  isApproved Boolean @default(false)
+  createdAt DateTime @default(now())
+  product Product @relation(fields:[productId], references:[id], onDelete:Cascade)
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  order Order @relation(fields:[orderId], references:[id], onDelete:Restrict)
+  @@unique([productId,userId,orderId])
+  @@index([productId,isApproved])
 }

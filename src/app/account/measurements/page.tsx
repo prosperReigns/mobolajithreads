@@ -1,0 +1,2 @@
+export const metadata={title:"Saved Measurements"};
+export default function MeasurementsPage(){return <><section className="page-hero"><p className="eyebrow">Your fit profile</p><h1>Saved measurements</h1><p>Keep your measurement profiles for future bespoke orders.</p></section><section className="content-section container"><div className="product-empty">Saved measurement profiles will be available in your account. Measurement data will only be accessible to the customer and authorised administrator.</div></section></>}

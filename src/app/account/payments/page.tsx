@@ -1,0 +1,2 @@
+export const metadata={title:"Payment History"};
+export default function PaymentsPage(){return <><section className="page-hero"><p className="eyebrow">Your transactions</p><h1>Payment history</h1><p>Review confirmed payments, deposits and outstanding balances.</p></section><section className="content-section container"><div className="product-empty">Your payment history will appear here after you sign in.</div></section></>}

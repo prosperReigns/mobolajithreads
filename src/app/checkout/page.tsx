@@ -1,0 +1,3 @@
+import Link from "next/link";
+export const metadata={title:"Checkout"};
+export default function CheckoutPage(){return <><section className="page-hero"><p className="eyebrow">Almost yours</p><h1>Checkout</h1><p>Sign in or create an account to complete your order and keep your order history in one place.</p></section><section className="content-section container"><div className="product-empty"><p>Secure checkout, delivery address selection and payment options will be connected in the commerce implementation stage.</p><Link className="button" href="/account/login">Sign in to continue</Link></div></section></>}

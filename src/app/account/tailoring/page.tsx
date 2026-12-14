@@ -1,0 +1,2 @@
+export const metadata={title:"My Tailoring Requests"};
+export default function TailoringAccountPage(){return <><section className="page-hero"><p className="eyebrow">Made around you</p><h1>My tailoring requests</h1><p>Follow design discussions, quotations, production and fitting updates.</p></section><section className="content-section container"><div className="product-empty">Your custom tailoring requests will appear here after you sign in.</div></section></>}
