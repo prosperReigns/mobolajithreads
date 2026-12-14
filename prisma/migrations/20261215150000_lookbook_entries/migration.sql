@@ -3,7 +3,7 @@ CREATE TABLE `LookbookEntry` (
   `title` VARCHAR(191) NOT NULL,
   `slug` VARCHAR(191) NOT NULL,
   `description` TEXT NULL,
-  `imageUrl` VARCHAR(191) NOT NULL,
+  `imageUrl` TEXT NOT NULL,
   `publicId` VARCHAR(255) NULL,
   `altText` VARCHAR(191) NULL,
   `collection` VARCHAR(191) NULL,
