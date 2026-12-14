@@ -55,7 +55,8 @@ export async function POST(request: Request, { params }: Props) {
         NO_ACCEPTED_QUOTE: "An accepted quotation is required before requesting cancellation.",
         ALREADY_REQUESTED: "A cancellation request has already been submitted or approved for this order.",
       };
-      return NextResponse.json({ error: messages[result.error] }, { status: result.error === "NOT_FOUND" ? 404 : 409 });
+      const errorCode = result.error ?? "UNKNOWN";
+      return NextResponse.json({ error: messages[errorCode] ?? "Could not submit the cancellation request." }, { status: errorCode === "NOT_FOUND" ? 404 : 409 });
     }
     return NextResponse.json({ ...result, message: "Your cancellation request has been sent for administrator review. No refund has been issued yet." }, { status: 201 });
   } catch {
