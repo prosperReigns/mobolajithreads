@@ -1,2 +1,3 @@
+import { requireCustomer } from "@/lib/auth/current-user";
 export const metadata={title:"My Orders"};
-export default function OrdersPage(){return <><section className="page-hero"><p className="eyebrow">Your shopping history</p><h1>My orders</h1><p>Review your purchases and follow each order through fulfilment.</p></section><section className="content-section container"><div className="product-empty">Your orders will appear here after you sign in.</div></section></>}
+export default async function OrdersPage(){await requireCustomer();return <><section className="page-hero"><p className="eyebrow">Your shopping history</p><h1>My orders</h1><p>Review your purchases and follow each order through fulfilment.</p></section><section className="content-section container"><div className="product-empty">Your orders will appear here as soon as the order-management workflow is connected.</div></section></>}
