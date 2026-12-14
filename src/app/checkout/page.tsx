@@ -1,3 +1,7 @@
 import Link from "next/link";
-export const metadata={title:"Checkout"};
-export default function CheckoutPage(){return <><section className="page-hero"><p className="eyebrow">Almost yours</p><h1>Checkout</h1><p>Sign in or create an account to complete your order and keep your order history in one place.</p></section><section className="content-section container"><div className="product-empty"><p>Secure checkout, delivery address selection and payment options will be connected in the commerce implementation stage.</p><Link className="button" href="/account/login">Sign in to continue</Link></div></section></>}
+import { requireCustomer } from "@/lib/auth/current-user";
+export const metadata = { title: "Checkout" };
+export default async function CheckoutPage() {
+  await requireCustomer();
+  return <><section className="page-hero"><p className="eyebrow">Secure checkout</p><h1>Complete your order</h1><p>We are preparing the address, delivery and payment steps.</p></section><section className="content-section container"><div className="product-empty"><h2 className="font-serif text-3xl font-normal text-[#24231f]">Checkout is the next commerce milestone.</h2><p>Your shopping bag is saved in this browser. No order or payment has been created yet.</p><Link className="button mt-5" href="/cart">Return to shopping bag</Link></div></section></>;
+}

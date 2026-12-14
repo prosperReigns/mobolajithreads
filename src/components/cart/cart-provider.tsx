@@ -34,17 +34,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, ready]);
   const addItem = useCallback((item: Omit<CartItem, "quantity">, quantity: number) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.stockQuantity) return false;
-    let accepted = true;
-    setItems(current => {
-      const existing = current.find(line => line.variantId === item.variantId);
-      const nextQuantity = (existing?.quantity ?? 0) + quantity;
-      if (nextQuantity > item.stockQuantity) { accepted = false; return current; }
-      return existing
-        ? current.map(line => line.variantId === item.variantId ? { ...line, quantity: nextQuantity, stockQuantity: item.stockQuantity, unitPrice: item.unitPrice } : line)
-        : [...current, { ...item, quantity }];
-    });
-    return accepted;
-  }, []);
+    const existing = items.find(line => line.variantId === item.variantId);
+    const nextQuantity = (existing?.quantity ?? 0) + quantity;
+    if (nextQuantity > item.stockQuantity) return false;
+    setItems(current => existing
+      ? current.map(line => line.variantId === item.variantId ? { ...line, quantity: nextQuantity, stockQuantity: item.stockQuantity, unitPrice: item.unitPrice } : line)
+      : [...current, { ...item, quantity }]);
+    return true;
+  }, [items]);
   const updateQuantity = useCallback((variantId: string, quantity: number) => {
     setItems(current => current.map(item => item.variantId === variantId ? { ...item, quantity: Math.max(1, Math.min(item.stockQuantity, Math.floor(quantity))) } : item));
   }, []);
