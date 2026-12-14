@@ -433,3 +433,13 @@ model InventoryReservation {
   @@index([variantId,status,expiresAt])
   @@index([orderId,status])
 }
+
+model TailoringUpdate {
+  id String @id @default(cuid())
+  requestId String
+  status TailoringStatus
+  message String @db.Text
+  createdAt DateTime @default(now())
+  request TailoringRequest @relation(fields:[requestId], references:[id], onDelete:Cascade)
+  @@index([requestId,createdAt])
+}
