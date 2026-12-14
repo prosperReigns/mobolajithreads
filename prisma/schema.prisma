@@ -87,6 +87,19 @@ enum CancellationStatus {
   REJECTED
 }
 
+enum OrderReturnType {
+  RETURN
+  EXCHANGE
+}
+
+enum OrderReturnStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RECEIVED
+  COMPLETED
+}
+
 enum DeliveryStatus {
   PENDING
   PREPARING
@@ -115,6 +128,8 @@ model User {
   verifiedPayments Payment[] @relation("PaymentVerifier")
   reviewedTailoringCancellations TailoringCancellation[] @relation("TailoringCancellationReviewer")
   tailoringCancellations TailoringCancellation[]
+  reviewedOrderReturns OrderReturn[] @relation("OrderReturnReviewer")
+  customerOrderReturns OrderReturn[]
   reviews ProductReview[]
   inventoryAdjustments InventoryAdjustment[]
 }
@@ -228,6 +243,7 @@ model Order {
   deliveryZone DeliveryZone? @relation(fields:[deliveryZoneId], references:[id], onDelete:SetNull)
   deliveryZoneId String?
   reservations InventoryReservation[]
+  returns OrderReturn[]
   @@index([customerId,createdAt])
   @@index([status,createdAt])
 }
@@ -478,5 +494,25 @@ model TailoringCancellation {
   customer User @relation(fields:[customerId], references:[id], onDelete:Restrict)
   reviewedBy User? @relation("TailoringCancellationReviewer", fields:[reviewedById], references:[id], onDelete:SetNull)
   @@index([requestId,status])
+  @@index([customerId,requestedAt])
+}
+
+
+model OrderReturn {
+  id String @id @default(cuid())
+  orderId String
+  customerId String
+  type OrderReturnType
+  reason String @db.Text
+  conditionConfirmed Boolean
+  status OrderReturnStatus @default(PENDING)
+  requestedAt DateTime @default(now())
+  reviewedById String?
+  reviewedAt DateTime?
+  adminNote String? @db.Text
+  order Order @relation(fields:[orderId], references:[id], onDelete:Restrict)
+  customer User @relation(fields:[customerId], references:[id], onDelete:Restrict)
+  reviewedBy User? @relation("OrderReturnReviewer", fields:[reviewedById], references:[id], onDelete:SetNull)
+  @@index([orderId,status])
   @@index([customerId,requestedAt])
 }
