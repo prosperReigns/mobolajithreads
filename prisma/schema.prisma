@@ -178,6 +178,7 @@ model ProductImage {
   id String @id @default(cuid())
   productId String
   url String
+  publicId String? @db.VarChar(255)
   altText String?
   sortOrder Int @default(0)
   isPrimary Boolean @default(false)

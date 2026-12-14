@@ -1,0 +1,2 @@
+ALTER TABLE `ProductImage`
+  ADD COLUMN `publicId` VARCHAR(255) NULL;
