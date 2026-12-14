@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ProductImages } from "@/components/admin/product-images";
 type Category = { id: string; name: string; slug: string; isActive: boolean; sortOrder: number };
 type Variant = { id: string; sku: string; size: string | null; colour: string | null; priceOverride: string | null; stockQuantity: number; isActive: boolean };
 type Product = { id: string; name: string; slug: string; description: string | null; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; basePrice: string; compareAtPrice: string | null; isFeatured: boolean; category: { name: string }; variants: Variant[]; images: { id: string; url: string; altText: string | null; isPrimary: boolean }[] };
@@ -138,6 +139,7 @@ export function ProductManager({ initialCategories, initialProducts }: Props) {
         <textarea className={field + " md:col-span-2"} name="description" aria-label="Description" rows={4} defaultValue={product.description ?? ""} />
         <button className="button md:col-span-2" disabled={busy}>Save product details</button>
       </form></details>
+      <ProductImages productId={product.id} images={product.images} onSaved={() => void refresh()} />
       <div className="mt-5 space-y-4">{product.variants.map(variant => <div key={variant.id} className="border border-[#eee9df] p-3"><div className="flex flex-wrap justify-between gap-2 text-sm"><strong>{[variant.size, variant.colour].filter(Boolean).join(" · ") || "Standard"} <span className="font-normal text-[#77736b]">({variant.sku})</span> · {variant.isActive ? "Active" : "Inactive"}</strong><span>{variant.stockQuantity} units in stock</span></div><details className="mt-2"><summary className="cursor-pointer text-xs">Edit variant</summary><VariantEditor product={product} variant={variant} onSaved={() => void refresh()} /></details><div className="flex justify-end"><button className="text-xs underline" disabled={busy} onClick={() => void (async () => { setBusy(true); try { const response = await fetch(`/api/catalog/variants/${variant.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: !variant.isActive }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); await refresh(); setMessage("Variant status updated."); } catch (error) { setMessage(error instanceof Error ? error.message : "Variant status update failed."); } finally { setBusy(false); } })()}>{variant.isActive ? "Deactivate variant" : "Activate variant"}</button></div><StockEditor variant={variant} onSaved={() => void refresh()} /></div>)}</div>
       <details className="mt-4 border-t border-[#eee9df] pt-4"><summary className="cursor-pointer text-sm font-semibold">Add another size / colour variant</summary><VariantEditor product={product} onSaved={() => void refresh()} /></details>
     </article>)}</div> : <p className="product-empty">No products have been added yet.</p>}</section>
