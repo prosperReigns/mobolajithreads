@@ -46,7 +46,7 @@ export async function GET() {
   if (!user || user.role !== "CUSTOMER") return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
   await prisma.$transaction(tx => releaseExpired(tx));
   const [addresses,zones] = await Promise.all([
-    prisma.address.findMany({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
+    prisma.address.findMany({ where: { userId: user.id, isSaved: true }, orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] }),
     prisma.deliveryZone.findMany({ where: { isActive: true }, orderBy: [{ fulfilmentType: "asc" }, { fee: "asc" }] }),
   ]);
   return NextResponse.json({ addresses, zones });
@@ -91,14 +91,13 @@ export async function POST(request: Request) {
       }
       let addressId: string | null = null;
       if (input.fulfilmentType !== "STORE_PICKUP" && input.address) {
-        if (input.address.saveAddress) {
-          const address = await tx.address.create({ data: {
-            userId: user.id, recipient: input.address.recipient, phone: input.address.phone,
-            state: input.address.state, lga: input.address.lga, city: input.address.city,
-            street: input.address.street, landmark: input.address.landmark || null,
-          }});
-          addressId = address.id;
-        }
+        const address = await tx.address.create({ data: {
+          userId: user.id, recipient: input.address.recipient, phone: input.address.phone,
+          state: input.address.state, lga: input.address.lga, city: input.address.city,
+          street: input.address.street, landmark: input.address.landmark || null,
+          isSaved: input.address.saveAddress,
+        }});
+        addressId = address.id;
       }
       for (const line of lines) {
         const updated = await tx.productVariant.updateMany({

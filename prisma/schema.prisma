@@ -123,6 +123,7 @@ model Address {
   street String
   landmark String?
   isDefault Boolean @default(false)
+  isSaved Boolean @default(true)
   createdAt DateTime @default(now())
   user User @relation(fields:[userId], references:[id], onDelete:Cascade)
   orders Order[]
