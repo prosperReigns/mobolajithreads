@@ -42,7 +42,7 @@ export const paystackProvider: PaymentProvider = {
         metadata: { ...input.metadata, customer_name: input.customer.name, phone: input.customer.phone || undefined },
       }),
     });
-    if (!data.authorization_url || data.reference !== input.reference) throw new Error("Paystack returned an invalid checkout response.");
+    if (!data.authorization_url || new URL(data.authorization_url).hostname !== "checkout.paystack.com" || data.reference !== input.reference) throw new Error("Paystack returned an invalid checkout response.");
     return { reference: data.reference, authorizationUrl: data.authorization_url, accessCode: data.access_code };
   },
   async verify(reference) {
