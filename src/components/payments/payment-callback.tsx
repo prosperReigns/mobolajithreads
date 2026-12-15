@@ -6,7 +6,7 @@ export function PaymentCallback({ reference }: { reference: string }) {
   useEffect(() => {
     if (!reference) { setMessage("No payment reference was returned."); setStatus("failed"); return; }
     let active = true;
-    fetch(`/api/payments/verify?reference=${encodeURIComponent(reference)}`, { cache: "no-store" })
+    fetch(`/api/payments/verify?reference=${encodeURIComponent(reference)}`, { method: "POST", cache: "no-store" })
       .then(async response => { const data = await response.json(); if (!response.ok && response.status !== 202) throw new Error(data.error || "Payment verification failed."); return data; })
       .then(data => { if (!active) return; if (data.status === "SUCCESS") { setStatus("success"); setMessage("Payment confirmed. Your order or tailoring request has been updated."); } else if (data.status === "REQUIRES_REVIEW") { setStatus("review"); setMessage("Paystack received your payment, but the shop needs to review it before proceeding."); } else { setStatus("failed"); setMessage(data.message || "Payment has not been confirmed. You can retry from your account."); } })
       .catch(error => { if (active) { setStatus("failed"); setMessage(error instanceof Error ? error.message : "Could not verify payment."); } });
