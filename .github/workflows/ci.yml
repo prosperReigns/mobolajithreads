@@ -42,6 +42,8 @@ jobs:
         run: npm run typecheck
       - name: Test Paystack payment security
         run: npm run test:payments
+      - name: Generate clean-schema baseline SQL for migration bootstrap
+        run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > /tmp/schema-baseline.sql && echo "BEGIN_SCHEMA_BASELINE" && cat /tmp/schema-baseline.sql && echo "END_SCHEMA_BASELINE"
       - name: Apply database migrations
         run: npx prisma migrate deploy
       - name: Test Paystack settlement against MySQL
