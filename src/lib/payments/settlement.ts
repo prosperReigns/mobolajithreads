@@ -78,8 +78,11 @@ export async function settlePaystackPayment(reference: string, verification: Pay
       }
       const changed = await tx.payment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "SUCCESS", providerTransactionId: verification.transactionId, verifiedAt: new Date(), paidAt: new Date() } });
       if (changed.count !== 1) return { outcome: "ALREADY_SETTLED" as const };
+      if (fullyPaid && order.status === "PENDING_PAYMENT") {
+        const consumed = await tx.inventoryReservation.updateMany({ where: { orderId: order.id, status: "ACTIVE", expiresAt: { gt: new Date() } }, data: { status: "CONSUMED", consumedAt: new Date() } });
+        if (consumed.count !== order.reservations.length) throw new Error("Stock reservation changed during payment settlement.");
+      }
       await tx.order.update({ where: { id: order.id }, data: { amountPaid: newPaid, ...(fullyPaid && order.status === "PENDING_PAYMENT" ? { status: "CONFIRMED" } : {}) } });
-      if (fullyPaid && order.status === "PENDING_PAYMENT") await tx.inventoryReservation.updateMany({ where: { orderId: order.id, status: "ACTIVE" }, data: { status: "CONSUMED", consumedAt: new Date() } });
       await tx.notification.create({ data: { userId: order.customerId, title: "Paystack payment confirmed", message: `Your payment for order ${order.orderNumber} has been confirmed.`, link: `/account/orders/${order.id}` } });
       return { outcome: "SETTLED" as const };
     }
