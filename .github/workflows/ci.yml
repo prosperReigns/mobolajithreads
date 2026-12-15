@@ -3,8 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "feature/**"]
-    paths-ignore:
-      - "prisma/migrations/**"
   pull_request:
     branches: [main]
     paths-ignore:
