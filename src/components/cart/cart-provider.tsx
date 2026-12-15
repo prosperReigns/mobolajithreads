@@ -9,7 +9,7 @@ type CartContextValue = {
   items: CartItem[]; ready: boolean; itemCount: number; subtotal: number;
   addItem: (item: Omit<CartItem, "quantity">, quantity: number) => boolean;
   updateQuantity: (variantId: string, quantity: number) => void;
-  removeItem: (variantId: string) => void; clearCart: () => void;
+  removeItem: (variantId: string) => void; replaceItems: (items: CartItem[]) => void; clearCart: () => void;
 };
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "mobolaji-threads-cart";
@@ -46,12 +46,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems(current => current.map(item => item.variantId === variantId ? { ...item, quantity: Math.max(1, Math.min(item.stockQuantity, Math.floor(quantity))) } : item));
   }, []);
   const removeItem = useCallback((variantId: string) => setItems(current => current.filter(item => item.variantId !== variantId)), []);
-  const clearCart = useCallback(() => setItems([]), []);
+  const replaceItems = useCallback((nextItems: CartItem[]) => setItems(nextItems), []);\n  const clearCart = useCallback(() => setItems([]), []);
   const value = useMemo(() => ({
     items, ready, itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal: items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
-    addItem, updateQuantity, removeItem, clearCart,
-  }), [items, ready, addItem, updateQuantity, removeItem, clearCart]);
+    addItem, updateQuantity, removeItem, replaceItems, clearCart,
+  }), [items, ready, addItem, updateQuantity, removeItem, replaceItems, clearCart]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 export function useCart() {
