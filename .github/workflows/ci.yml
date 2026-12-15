@@ -25,5 +25,7 @@ jobs:
         run: npm run lint
       - name: Check TypeScript
         run: npm run typecheck
+      - name: Test Paystack payment security
+        run: npm run test:payments
       - name: Build application
         run: npm run build
