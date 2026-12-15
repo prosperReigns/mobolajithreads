@@ -118,6 +118,9 @@ The repository now includes isolated automated tests for Paystack webhook signat
 
 
 ## Automated payment settlement integration tests
+
+- The database migration history is bootstrapped by `prisma/migrations/20261214000000_initial_schema/migration.sql`, generated from the complete current Prisma schema. A fresh MySQL database can now be created from zero without relying on manually pre-existing core tables.
+- If an environment already has these tables created outside Prisma Migrate, do not run the baseline blindly over that database; verify schema equivalence and baseline the migration history with Prisma's resolve workflow first.
 - GitHub Actions provisions a disposable MySQL 8 service and applies all committed Prisma migrations before running payment integration tests.
 - `npm run test:payments` runs isolated webhook-signature security tests without a database.
 - `npm run test:payments:integration` exercises the real Prisma settlement service against MySQL: full order settlement and duplicate callback idempotency, partial plus balance payments, simultaneous callbacks for the same order, expired stock reservations, amount mismatch/manual review, tailoring deposit/production start, and pending-cancellation conflicts.
