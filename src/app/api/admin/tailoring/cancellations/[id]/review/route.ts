@@ -15,6 +15,10 @@ export async function POST(request: Request, { params }: Props) {
 
   try {
     const result = await prisma.$transaction(async tx => {
+      const selected = await tx.tailoringCancellation.findUnique({ where: { id }, select: { quoteId: true } });
+      if (!selected) return { error: "NOT_FOUND" } as const;
+      // Serialize approval with any in-flight Paystack deposit or balance settlement.
+      await tx.$queryRawUnsafe("SELECT id FROM `TailoringQuote` WHERE id = ? FOR UPDATE", selected.quoteId);
       const cancellation = await tx.tailoringCancellation.findUnique({ where: { id }, include: { request: true } });
       if (!cancellation) return { error: "NOT_FOUND" } as const;
       if (cancellation.status !== "PENDING") return { error: "ALREADY_REVIEWED" } as const;
@@ -42,7 +46,7 @@ export async function POST(request: Request, { params }: Props) {
         link: "/account/tailoring",
       } });
       return { success: true, status: approved ? "APPROVED" : "REJECTED", refundAmount: Number(cancellation.refundAmount), retainedAmount: Number(cancellation.retainedAmount) };
-    });
+    }, { isolationLevel: "ReadCommitted" });
     if ("error" in result) return NextResponse.json({ error: result.error === "NOT_FOUND" ? "Cancellation request not found." : "This cancellation request has already been reviewed." }, { status: result.error === "NOT_FOUND" ? 404 : 409 });
     return NextResponse.json(result);
   } catch {
