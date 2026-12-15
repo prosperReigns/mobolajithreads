@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   try { body = JSON.parse(rawBody) as typeof body; } catch { return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 }); }
   const eventType = typeof body.event === "string" ? body.event : "unknown";
   const reference = typeof body.data?.reference === "string" ? body.data.reference : null;
-  const eventKey = reference ? `${reference}:${eventType}` : createHash("sha256").update(rawBody).digest("hex");
+  // Store a fixed-length digest so the provider/reference/event combination always fits the indexed key column.
+  const eventKey = createHash("sha256").update(reference ? `${reference}:${eventType}` : rawBody).digest("hex");
   let eventId: string;
   try {
     const event = await prisma.paymentWebhookEvent.create({ data: { provider: "PAYSTACK", eventKey, eventType, reference, payload: body as never } });
