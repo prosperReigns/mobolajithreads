@@ -115,3 +115,12 @@ If a verified successful transaction cannot safely be applied (for example, an e
 ## Automated payment security tests
 
 The repository now includes isolated automated tests for Paystack webhook signatures. Run them with `npm run test:payments`. The CI workflow runs these tests after TypeScript checking. Coverage includes valid timestamped signatures, raw-body tampering, stale timestamps, malformed headers, multiple v1 signatures during key rotation, missing signing secrets, and legacy HMAC verification restricted to test secret keys. These unit tests do not replace end-to-end test transactions or database settlement tests.
+
+
+## Automated payment settlement integration tests
+- GitHub Actions provisions a disposable MySQL 8 service and applies all committed Prisma migrations before running payment integration tests.
+- `npm run test:payments` runs isolated webhook-signature security tests without a database.
+- `npm run test:payments:integration` exercises the real Prisma settlement service against MySQL: full order settlement and duplicate callback idempotency, partial plus balance payments, simultaneous callbacks for the same order, expired stock reservations, amount mismatch/manual review, tailoring deposit/production start, and pending-cancellation conflicts.
+- Settlement transactions use MySQL row locks and READ COMMITTED isolation for each order or tailoring quotation, preventing two distinct payment attempts from overwriting the same running balance.
+- Cancellation submission and administrator approval acquire the same tailoring-quote lock, serializing those state changes against payment settlement.
+- These automated tests use synthetic provider verification data. They do not contact Paystack or prove a real Paystack sandbox transaction; merchant test credentials are still required for that separate end-to-end check.
