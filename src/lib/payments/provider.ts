@@ -5,7 +5,7 @@ export type PaymentVerification = { reference: string; amountKobo: number; curre
 export type PaymentCustomer = { email: string; name: string; phone?: string | null };
 export interface PaymentProvider {
   readonly name: "PAYSTACK";
-  initialize(input: { amountKobo: number; customer: PaymentCustomer; reference: string; callbackUrl: string; metadata?: Record<string, string> }): Promise<PaymentInitialization>;
+  initialize(input: { amountKobo: number; customer: PaymentCustomer; reference: string; callbackUrl: string; metadata?: Record<string, string | undefined> }): Promise<PaymentInitialization>;
   verify(reference: string): Promise<PaymentVerification>;
 }
 
