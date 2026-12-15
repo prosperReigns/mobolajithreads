@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { AddToCart } from "@/components/cart/add-to-cart";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
-const money = (value: { toString(): string }) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(Number(value));
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const product = await prisma.product.findFirst({ where: { slug, status: "PUBLISHED" }, select: { name: true, description: true } });
