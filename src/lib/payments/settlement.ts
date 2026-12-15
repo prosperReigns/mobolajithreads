@@ -95,5 +95,5 @@ export async function settlePaystackPayment(reference: string, verification: Pay
       return { outcome: "SETTLED" as const };
     }
     return { outcome: "NOT_LINKED" as const };
-  });
+  }, { isolationLevel: "ReadCommitted" });
 }
