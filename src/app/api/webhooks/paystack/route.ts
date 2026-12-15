@@ -23,8 +23,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
       const existing = await prisma.paymentWebhookEvent.findUnique({ where: { provider_eventKey: { provider: "PAYSTACK", eventKey } } });
-      if (!existing || existing.status === "PROCESSED" || existing.status === "PROCESSING") return NextResponse.json({ received: true });
-      const retry = await prisma.paymentWebhookEvent.updateMany({ where: { id: existing.id, status: "FAILED" }, data: { status: "PROCESSING", errorMessage: null } });
+      if (!existing || existing.status === "PROCESSED") return NextResponse.json({ received: true });
+      if (existing.status === "PROCESSING" && existing.receivedAt > new Date(Date.now() - 5 * 60 * 1000)) return NextResponse.json({ received: true });
+      const retry = await prisma.paymentWebhookEvent.updateMany({ where: { id: existing.id, status: { in: ["FAILED", "PROCESSING"] }, receivedAt: { lte: new Date(Date.now() - 5 * 60 * 1000) } }, data: { status: "PROCESSING", receivedAt: new Date(), errorMessage: null } });
       if (!retry.count) return NextResponse.json({ received: true });
       eventId = existing.id;
     } else {
