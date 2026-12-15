@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getPaymentProvider } from "@/lib/payments/provider";
 import { settlePaystackPayment } from "@/lib/payments/settlement";
 export const runtime = "nodejs";
-export async function GET(request: Request) {
+export async function POST(request: Request) {
   const customer = await getCurrentUser();
   if (!customer || customer.role !== "CUSTOMER") return NextResponse.json({ error: "Sign in to verify your payment." }, { status: 401 });
   const reference = new URL(request.url).searchParams.get("reference")?.trim();
