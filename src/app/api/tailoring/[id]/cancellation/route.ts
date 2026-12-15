@@ -21,8 +21,12 @@ export async function POST(request: Request, { params }: Props) {
       });
       if (!item) return { error: "NOT_FOUND" } as const;
       if (["COMPLETED", "DECLINED", "CANCELLED"].includes(item.status)) return { error: "NOT_CANCELLABLE" } as const;
-      const quote = item.quotes[0];
-      if (!quote) return { error: "NO_ACCEPTED_QUOTE" } as const;
+      const selectedQuote = item.quotes[0];
+      if (!selectedQuote) return { error: "NO_ACCEPTED_QUOTE" } as const;
+      // Use the same quote lock as payment settlement so cancellation and deposit cannot race.
+      await tx.$queryRawUnsafe("SELECT id FROM `TailoringQuote` WHERE id = ? FOR UPDATE", selectedQuote.id);
+      const quote = await tx.tailoringQuote.findUnique({ where: { id: selectedQuote.id }, include: { payments: { where: { status: "SUCCESS" }, orderBy: { paidAt: "asc" } } } });
+      if (!quote || quote.status !== "ACCEPTED") return { error: "NO_ACCEPTED_QUOTE" } as const;
       const existing = await tx.tailoringCancellation.findFirst({ where: { requestId: id, status: { in: ["PENDING", "APPROVED"] } } });
       if (existing) return { error: "ALREADY_REQUESTED" } as const;
 
