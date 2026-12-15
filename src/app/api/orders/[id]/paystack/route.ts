@@ -17,7 +17,7 @@ export async function POST(_request: Request, context: Context) {
   const outstanding = Number(order.total) - Number(order.amountPaid);
   if (outstanding <= 0.001) return NextResponse.json({ error: "This order has no outstanding balance." }, { status: 409 });
   if (order.status === "PENDING_PAYMENT" && (!order.reservations.length || order.reservations.some(item => item.status !== "ACTIVE" || item.expiresAt <= new Date()))) return NextResponse.json({ error: "The stock reservation has expired. Please contact the shop before paying." }, { status: 409 });
-  const pending = await prisma.payment.findFirst({ where: { orderId: id, status: { in: ["PENDING", "REQUIRES_VERIFICATION"] } }, select: { id: true } });
+  const pending = await prisma.payment.findFirst({ where: { orderId: id, status: { in: ["PENDING", "REQUIRES_VERIFICATION", "REQUIRES_REVIEW"] } }, select: { id: true } });
   if (pending) return NextResponse.json({ error: "A payment attempt or transfer is already awaiting confirmation." }, { status: 409 });
   const reference = `MTPS-${randomBytes(18).toString("hex")}`;
   const amountKobo = Math.round(outstanding * 100);
