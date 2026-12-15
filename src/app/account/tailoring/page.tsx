@@ -4,6 +4,7 @@ import { QuoteDecision } from "@/components/tailoring/quote-decision";
 import { TailoringPaymentForm } from "@/components/tailoring/tailoring-payment-form";
 import { TailoringCancellationForm } from "@/components/tailoring/tailoring-cancellation-form";
 import { PaystackCheckoutButton } from "@/components/payments/paystack-checkout-button";
+import { PaystackCheckoutButton } from "@/components/payments/paystack-checkout-button";
 export const metadata = { title: "My Tailoring Requests" };
 export const dynamic = "force-dynamic";
 const labels: Record<string, string> = {SUBMITTED:"Received",UNDER_REVIEW:"Under review",AWAITING_CUSTOMER:"Awaiting your response",QUOTED:"Quotation ready",ACCEPTED:"Quote accepted",IN_PRODUCTION:"In production",FITTING:"Fitting",ADJUSTMENT:"Adjustment",READY:"Ready",COMPLETED:"Completed",DECLINED:"Declined",CANCELLED:"Cancelled"};
