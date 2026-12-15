@@ -16,7 +16,7 @@ export async function POST(_request: Request, context: Context) {
   if (quote.status !== "ACCEPTED" || (quote.expiresAt && quote.expiresAt <= new Date())) return NextResponse.json({ error: "This quotation is not currently payable." }, { status: 409 });
   const cancellation = await prisma.tailoringCancellation.findFirst({ where: { quoteId: id, status: { in: ["PENDING", "APPROVED"] } }, select: { id: true } });
   if (cancellation) return NextResponse.json({ error: "A cancellation request is pending or approved. Further payments are disabled." }, { status: 409 });
-  const pending = await prisma.payment.findFirst({ where: { tailoringQuoteId: id, status: { in: ["PENDING", "REQUIRES_VERIFICATION"] } }, select: { id: true } });
+  const pending = await prisma.payment.findFirst({ where: { tailoringQuoteId: id, status: { in: ["PENDING", "REQUIRES_VERIFICATION", "REQUIRES_REVIEW"] } }, select: { id: true } });
   if (pending) return NextResponse.json({ error: "A payment attempt or transfer is already awaiting confirmation." }, { status: 409 });
   const paid = Number(quote.amountPaid);
   const requiredNow = paid + 0.001 < Number(quote.depositRequired) ? Number(quote.depositRequired) - paid : Number(quote.total) - paid;
