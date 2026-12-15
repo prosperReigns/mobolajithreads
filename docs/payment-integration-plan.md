@@ -97,7 +97,7 @@ Register `https://your-test-domain.example/api/webhooks/paystack` as the webhook
 Customer checkout endpoints:
 - `POST /api/orders/:id/paystack`
 - `POST /api/tailoring/quotes/:id/paystack`
-- `GET /api/payments/verify?reference=...`
+- `POST /api/payments/verify?reference=...`
 - `POST /api/webhooks/paystack`
 
 The checkout amount is calculated from the database; browser-supplied amounts are not trusted. Ready-made order payments reserve inventory for up to 24 hours while checkout is in progress. Tailoring checkout collects the remaining required deposit first, then the remaining quotation balance. Paystack references are generated randomly and each payment attempt is stored before initialization.
