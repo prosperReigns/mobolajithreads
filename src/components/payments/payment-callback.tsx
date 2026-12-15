@@ -1,10 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 export function PaymentCallback({ reference }: { reference: string }) {
-  const [message, setMessage] = useState("Checking your payment with Paystack...");
-  const [status, setStatus] = useState<"checking" | "success" | "review" | "failed">("checking");
+  const [message, setMessage] = useState(reference ? "Checking your payment with Paystack..." : "No payment reference was returned.");
+  const [status, setStatus] = useState<"checking" | "success" | "review" | "failed">(reference ? "checking" : "failed");
   useEffect(() => {
-    if (!reference) { setMessage("No payment reference was returned."); setStatus("failed"); return; }
+    if (!reference) return;
     let active = true;
     fetch(`/api/payments/verify?reference=${encodeURIComponent(reference)}`, { method: "POST", cache: "no-store" })
       .then(async response => { const data = await response.json(); if (!response.ok && response.status !== 202) throw new Error(data.error || "Payment verification failed."); return data; })
@@ -17,7 +18,7 @@ export function PaymentCallback({ reference }: { reference: string }) {
     <h1 className="font-serif text-4xl">Payment status</h1>
     <p className="mt-4 text-sm" role="status">{message}</p>
     {status === "checking" && <p className="mt-3 text-xs text-[#77736b]">Please keep this page open while verification completes.</p>}
-    {status === "success" && <a href="/account/orders" className="button mt-6 inline-flex">View my orders</a>}
-    {(status === "review" || status === "failed") && <a href="/account" className="button mt-6 inline-flex">Return to my account</a>}
+    {status === "success" && <Link href="/account/orders" className="button mt-6 inline-flex">View my orders</Link>}
+    {(status === "review" || status === "failed") && <Link href="/account" className="button mt-6 inline-flex">Return to my account</Link>}
   </section>;
 }
