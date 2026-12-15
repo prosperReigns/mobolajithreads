@@ -51,7 +51,7 @@ export async function POST(request: Request, { params }: Props) {
         link: `/admin/tailoring/${item.id}`,
       } });
       return { cancellation, policy: { depositPaid, refundAmount, retainedAmount, within24Hours: withinWindow } };
-    });
+    }, { isolationLevel: "ReadCommitted" });
     if ("error" in result) {
       const messages: Record<string, string> = {
         NOT_FOUND: "Tailoring request not found.",
