@@ -46,7 +46,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems(current => current.map(item => item.variantId === variantId ? { ...item, quantity: Math.max(1, Math.min(item.stockQuantity, Math.floor(quantity))) } : item));
   }, []);
   const removeItem = useCallback((variantId: string) => setItems(current => current.filter(item => item.variantId !== variantId)), []);
-  const replaceItems = useCallback((nextItems: CartItem[]) => setItems(nextItems), []);\n  const clearCart = useCallback(() => setItems([]), []);
+  const replaceItems = useCallback((nextItems: CartItem[]) => setItems(nextItems), []);
+  const clearCart = useCallback(() => setItems([]), []);
   const value = useMemo(() => ({
     items, ready, itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal: items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
