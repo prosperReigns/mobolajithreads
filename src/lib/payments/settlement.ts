@@ -43,7 +43,7 @@ export async function settlePaystackPayment(reference: string, verification: Pay
       return { outcome: "FAILED" as const };
     }
     if (verification.reference !== reference || verification.amountKobo !== expectedKobo || verification.currency !== "NGN") {
-      await tx.payment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "REQUIRES_REVIEW", failureReason: "Verified Paystack transaction did not match the expected reference, amount or NGN currency." } });
+      await tx.payment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "REQUIRES_REVIEW", providerTransactionId: verification.transactionId, verifiedAt: new Date(), failureReason: "Verified Paystack transaction did not match the expected reference, amount or NGN currency." } });
       const owner = payment.orderId
         ? await tx.order.findUnique({ where: { id: payment.orderId }, select: { customerId: true } })
         : payment.tailoringQuoteId
