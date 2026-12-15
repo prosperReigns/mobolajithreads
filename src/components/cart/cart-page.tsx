@@ -27,7 +27,7 @@ export function CartPageContent(){
  },[items,replaceItems]);
  useEffect(()=>{if(!ready||started.current)return;started.current=true;void validate();},[ready,validate]);
  if(!ready||validation==="waiting"||validation==="checking")return <section className="content-section container"><p className="product-empty">Checking current prices and availability…</p></section>;
- if(!items.length)return <section className="content-section container"><div className="product-empty"><h2 className="font-serif text-3xl font-normal text-[#24231f]">Your bag is waiting for something special.</h2><p>Browse the collection and add a piece you love.</p><Link className="button mt-5" href="/shop">Continue shopping</Link></div></section>;
+ if(!items.length)return <section className="content-section container">{notice&&<p role="status" className="mb-5 border border-[#d8d0c3] bg-[#fffefa] p-4 text-sm">{notice}</p>}<div className="product-empty"><h2 className="font-serif text-3xl font-normal text-[#24231f]">Your bag is waiting for something special.</h2><p>Browse the collection and add a piece you love.</p><Link className="button mt-5" href="/shop">Continue shopping</Link></div></section>;
  return <section className="content-section container">
   {notice&&<p role="status" className="mb-5 border border-[#d8d0c3] bg-[#fffefa] p-4 text-sm">{notice}</p>}
   {validation==="failed"&&<div role="alert" className="mb-5 border border-red-200 bg-[#fffefa] p-4 text-sm"><p>{error} Your displayed prices and quantities may be out of date.</p><button className="mt-2 underline" onClick={()=>void validate()}>Retry verification</button></div>}
