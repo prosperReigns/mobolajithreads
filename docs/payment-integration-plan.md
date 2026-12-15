@@ -1,16 +1,18 @@
 # Payment gateway integration plan
 
-Status: design approved for implementation after the business selects a gateway. No gateway is enabled by this document.
+Status: Paystack test-mode implementation committed to `feature/application-foundation`. Live payments remain disabled.
 
 ## Current application baseline
 
 The application already has:
-- A provider-neutral contract at `src/lib/payments/provider.ts`.
+- A Paystack adapter at `src/lib/payments/provider.ts`, guarded so it accepts only `PAYSTACK_MODE=test` and an `sk_test_` secret key.
 - `Payment` records linked to either a ready-made `Order` or a bespoke `TailoringQuote`.
 - NGN monetary values stored in MySQL Decimal fields.
 - Manual bank-transfer submission and administrator verification for online orders and tailoring quotations.
 - Order inventory reservations and customer/admin in-app notifications.
-- `PaymentMethod.PAYSTACK` in the Prisma enum, but no Paystack adapter, initialize endpoint, verification endpoint or webhook receiver.
+- Authenticated Paystack initialization endpoints for ready-made orders and accepted tailoring quotations.
+- Customer verification endpoint and callback page; webhook receiver at `/api/webhooks/paystack`.
+- Shared transactional settlement service, webhook event ledger, and administrator reconciliation notices.
 
 The existing payment-provider factory currently returns `null`. This is intentional and should remain disabled until a provider is selected and test credentials are supplied.
 
@@ -80,6 +82,27 @@ The final choice should also consider the business's merchant onboarding/approva
 7. Add customer checkout/balance-payment UI and administrator reconciliation/review UI.
 8. Add automated tests and GitHub Actions checks.
 9. Add test/live environment configuration examples without real credentials. Keep live mode disabled by default.
+
+## Implemented test-mode configuration
+
+Set these server environment variables to test the integration:
+
+- `PAYSTACK_MODE=test`
+- `PAYSTACK_SECRET_KEY=sk_test_...` (test secret key only; the application rejects live keys)
+- `PAYSTACK_WEBHOOK_SIGNING_SECRET=whsec_...` (recommended current signing secret for test mode)
+- `NEXT_PUBLIC_SITE_URL=https://your-test-domain.example`
+
+Register `https://your-test-domain.example/api/webhooks/paystack` as the webhook URL in the Paystack test dashboard. If the signing secret is not yet active, the receiver supports the deprecated `x-paystack-signature` header using the test secret key. Prefer `Paystack-Signature` with the `whsec_` secret. Do not deploy the webhook to a public production domain with live credentials.
+
+Customer checkout endpoints:
+- `POST /api/orders/:id/paystack`
+- `POST /api/tailoring/quotes/:id/paystack`
+- `GET /api/payments/verify?reference=...`
+- `POST /api/webhooks/paystack`
+
+The checkout amount is calculated from the database; browser-supplied amounts are not trusted. Ready-made order payments reserve inventory for up to 24 hours while checkout is in progress. Tailoring checkout collects the remaining required deposit first, then the remaining quotation balance. Paystack references are generated randomly and each payment attempt is stored before initialization.
+
+If a verified successful transaction cannot safely be applied (for example, an expired stock reservation, pending tailoring cancellation, or amount/currency mismatch), the payment is marked `REQUIRES_REVIEW` and the admin order/tailoring workspace displays a reconciliation warning. The system does not automatically fulfil or refund it.
 
 ## Explicitly not authorized yet
 
