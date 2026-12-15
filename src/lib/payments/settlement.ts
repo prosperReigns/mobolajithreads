@@ -1,33 +1,7 @@
 import "server-only";
-import { timingSafeEqual, createHmac } from "node:crypto";
+import { verifyPaystackWebhookSignature } from "@/lib/payments/paystack-webhook-signature";
 import { prisma } from "@/lib/prisma";
 import type { PaymentVerification } from "@/lib/payments/provider";
-
-function equalHex(expected: string, received: string) {
-  if (!/^[0-9a-f]{128}$/i.test(received)) return false;
-  const a = Buffer.from(expected, "hex");
-  const b = Buffer.from(received, "hex");
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export function verifyPaystackWebhookSignature(rawBody: string, signature: string | null, legacySignature: string | null) {
-  const signingSecret = process.env.PAYSTACK_WEBHOOK_SIGNING_SECRET;
-  if (signature && signingSecret?.startsWith("whsec_")) {
-    const parts = signature.split(",");
-    const timestamp = parts.map(part => part.trim()).find(part => part.startsWith("t="))?.slice(2);
-    const signatures = parts.map(part => part.trim()).filter(part => part.startsWith("v1=")).map(part => part.slice(3).split(":").at(-1) || "");
-    const seconds = Number(timestamp);
-    if (!timestamp || !Number.isInteger(seconds) || Math.abs(Date.now() / 1000 - seconds) > 300 || signatures.length === 0) return false;
-    const expected = createHmac("sha512", signingSecret).update(`${timestamp}.${rawBody}`).digest("hex");
-    return signatures.some(candidate => equalHex(expected, candidate));
-  }
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  if (legacySignature && secretKey?.startsWith("sk_test_")) {
-    const expected = createHmac("sha512", secretKey).update(rawBody).digest("hex");
-    return equalHex(expected, legacySignature);
-  }
-  return false;
-}
 
 export async function settlePaystackPayment(reference: string, verification: PaymentVerification) {
   return prisma.$transaction(async tx => {
