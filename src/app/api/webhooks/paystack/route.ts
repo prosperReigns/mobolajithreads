@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getPaymentProvider } from "@/lib/payments/provider";
-import { settlePaystackPayment, verifyPaystackWebhookSignature } from "@/lib/payments/settlement";
+import { settlePaystackPayment } from "@/lib/payments/settlement";
+import { verifyPaystackWebhookSignature } from "@/lib/payments/paystack-webhook-signature";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") || 0);
