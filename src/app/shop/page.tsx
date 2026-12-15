@@ -7,7 +7,7 @@ const naira=(value:number)=>new Intl.NumberFormat("en-NG",{style:"currency",curr
 function href(params:Record<string,string|undefined>,patch:Record<string,string|undefined>){const next={...params,...patch};const query=new URLSearchParams();for(const [key,value] of Object.entries(next))if(value)query.set(key,value);return "/shop"+(query.size?"?"+query.toString():"");}
 export default async function ShopPage({searchParams}:Props){
  const params=await searchParams,selectedCategory=params.category?.trim(),search=params.q?.trim()??"",sort=["newest","price-asc","price-desc","name"].includes(params.sort??"")?params.sort!:"newest",availability=params.availability==="in-stock"?"in-stock":"all";
- const requestedPage=Math.max(1,Number.parseInt(params.page??"1",10)||1),pageSize=12;
+ let requestedPage=Math.max(1,Number.parseInt(params.page??"1",10)||1);const pageSize=12;
  let categories:{id:string;name:string;slug:string;description:string|null;parentId:string|null}[]=[];
  let products:{id:string;name:string;slug:string;basePrice:{toString():string};compareAtPrice:{toString():string}|null;category:{name:string;slug:string};images:{url:string;altText:string|null}[];variants:{stockQuantity:number;priceOverride:{toString():string}|null}[]}[]=[];
  let total=0,unavailable=false;
