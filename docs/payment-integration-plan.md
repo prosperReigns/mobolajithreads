@@ -110,3 +110,8 @@ If a verified successful transaction cannot safely be applied (for example, an e
 - Do not switch to live credentials or enable real-money charges.
 - Do not change the existing bank-transfer process.
 - Do not auto-refund a successful payment if an order or tailoring request cannot be fulfilled; route it for administrator review.
+
+
+## Automated payment security tests
+
+The repository now includes isolated automated tests for Paystack webhook signatures. Run them with `npm run test:payments`. The CI workflow runs these tests after TypeScript checking. Coverage includes valid timestamped signatures, raw-body tampering, stale timestamps, malformed headers, multiple v1 signatures during key rotation, missing signing secrets, and legacy HMAC verification restricted to test secret keys. These unit tests do not replace end-to-end test transactions or database settlement tests.
