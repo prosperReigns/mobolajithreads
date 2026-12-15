@@ -8,6 +8,21 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: mobolaji_threads
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     env:
       DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/mobolaji_threads
     steps:
@@ -27,5 +42,9 @@ jobs:
         run: npm run typecheck
       - name: Test Paystack payment security
         run: npm run test:payments
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+      - name: Test Paystack settlement against MySQL
+        run: npm run test:payments:integration
       - name: Build application
         run: npm run build
