@@ -7,108 +7,22 @@ datasource db {
   provider = "mysql"
 }
 
-enum UserRole {
-  CUSTOMER
-  ADMIN
-}
-enum AccountStatus {
-  ACTIVE
-  DISABLED
-}
-enum ProductStatus {
-  DRAFT
-  PUBLISHED
-  ARCHIVED
-}
-enum OrderStatus {
-  PENDING_PAYMENT
-  CONFIRMED
-  PROCESSING
-  READY_FOR_PICKUP
-  DISPATCHED
-  COMPLETED
-  CANCELLED
-}
-enum FulfilmentType {
-  STORE_PICKUP
-  LOCAL_DELIVERY
-  LAGOS_DELIVERY
-  NATIONWIDE_DELIVERY
-}
-enum OrderOrigin {
-  ONLINE_STORE
-  PHYSICAL_STORE
-}
-
-enum PaymentMethod {
-  PAYSTACK
-  BANK_TRANSFER
-  CASH
-  POS
-  OTHER
-}
-enum PaymentStatus {
-  PENDING
-  SUCCESS
-  FAILED
-  REFUNDED
-  REQUIRES_VERIFICATION
-}
-enum TailoringStatus {
-  SUBMITTED
-  UNDER_REVIEW
-  AWAITING_CUSTOMER
-  QUOTED
-  ACCEPTED
-  IN_PRODUCTION
-  FITTING
-  ADJUSTMENT
-  READY
-  COMPLETED
-  DECLINED
-  CANCELLED
-}
-enum QuoteStatus {
-  DRAFT
-  SENT
-  ACCEPTED
-  REJECTED
-  EXPIRED
-}
-enum ReservationStatus {
-  ACTIVE
-  CONSUMED
-  RELEASED
-}
-
-enum CancellationStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-enum OrderReturnType {
-  RETURN
-  EXCHANGE
-}
-
-enum OrderReturnStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  RECEIVED
-  COMPLETED
-}
-
-enum DeliveryStatus {
-  PENDING
-  PREPARING
-  DISPATCHED
-  IN_TRANSIT
-  DELIVERED
-  FAILED
-  RETURNED
-}
+enum UserRole { CUSTOMER ADMIN }
+enum AccountStatus { ACTIVE DISABLED }
+enum ProductStatus { DRAFT PUBLISHED ARCHIVED }
+enum OrderStatus { PENDING_PAYMENT CONFIRMED PROCESSING READY_FOR_PICKUP DISPATCHED COMPLETED CANCELLED }
+enum FulfilmentType { STORE_PICKUP LOCAL_DELIVERY LAGOS_DELIVERY NATIONWIDE_DELIVERY }
+enum OrderOrigin { ONLINE_STORE PHYSICAL_STORE }
+enum PaymentMethod { PAYSTACK BANK_TRANSFER CASH POS OTHER }
+enum PaymentStatus { PENDING SUCCESS FAILED REFUNDED REQUIRES_VERIFICATION }
+enum TailoringStatus { SUBMITTED UNDER_REVIEW AWAITING_CUSTOMER QUOTED ACCEPTED IN_PRODUCTION FITTING ADJUSTMENT READY COMPLETED DECLINED CANCELLED }
+enum QuoteStatus { DRAFT SENT ACCEPTED REJECTED EXPIRED }
+enum ReservationStatus { ACTIVE CONSUMED RELEASED }
+enum CancellationStatus { PENDING APPROVED REJECTED }
+enum OrderReturnType { RETURN EXCHANGE }
+enum OrderReturnStatus { PENDING APPROVED REJECTED RECEIVED COMPLETED }
+enum DeliveryStatus { PENDING PREPARING DISPATCHED IN_TRANSIT DELIVERED FAILED RETURNED }
+enum InventoryAdjustmentAction { SET INCREASE DECREASE }
 
 model User {
   id String @id @default(cuid())
@@ -132,6 +46,7 @@ model User {
   customerOrderReturns OrderReturn[]
   reviews ProductReview[]
   inventoryAdjustments InventoryAdjustment[]
+  wishlistItems WishlistItem[]
 }
 
 model Address {
@@ -186,6 +101,7 @@ model Product {
   images ProductImage[]
   orderItems OrderItem[]
   reviews ProductReview[]
+  wishlistItems WishlistItem[]
   @@index([categoryId,status])
 }
 
@@ -410,12 +326,18 @@ model ProductReview {
   order Order @relation(fields:[orderId], references:[id], onDelete:Restrict)
   @@unique([productId,userId,orderId])
   @@index([productId,isApproved])
+  @@index([userId,createdAt])
 }
 
-enum InventoryAdjustmentAction {
-  SET
-  INCREASE
-  DECREASE
+model WishlistItem {
+  id String @id @default(cuid())
+  userId String
+  productId String
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  product Product @relation(fields:[productId], references:[id], onDelete:Cascade)
+  @@unique([userId,productId])
+  @@index([userId,createdAt])
 }
 
 model InventoryAdjustment {
@@ -474,7 +396,6 @@ model TailoringUpdate {
   @@index([requestId,createdAt])
 }
 
-
 model TailoringCancellation {
   id String @id @default(cuid())
   requestId String
@@ -498,7 +419,6 @@ model TailoringCancellation {
   @@index([customerId,requestedAt])
 }
 
-
 model OrderReturn {
   id String @id @default(cuid())
   orderId String
@@ -517,7 +437,6 @@ model OrderReturn {
   @@index([orderId,status])
   @@index([customerId,requestedAt])
 }
-
 
 model LookbookEntry {
   id String @id @default(cuid())
