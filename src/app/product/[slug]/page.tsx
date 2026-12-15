@@ -23,7 +23,7 @@ export default async function ProductPage({ params }: Props) {
     id: variant.id, sku: variant.sku, size: variant.size, colour: variant.colour,
     price: Number(variant.priceOverride ?? product.basePrice), stockQuantity: variant.stockQuantity,
   }));
-  const variantPrices = variants.map(variant => variant.price);
+  const variantPrices = variants.filter(variant => variant.stockQuantity > 0).map(variant => variant.price);
   const lowestPrice = variantPrices.length ? Math.min(...variantPrices) : Number(product.basePrice);
   const highestPrice = variantPrices.length ? Math.max(...variantPrices) : lowestPrice;
   const money = (value:number) => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);
