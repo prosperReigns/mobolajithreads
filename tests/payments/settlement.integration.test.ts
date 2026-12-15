@@ -70,14 +70,24 @@ async function makeTailoringFixture() {
     tailoringQuoteId: quote.id, method: "PAYSTACK", status: "PENDING", amount: 5000,
     currency: "NGN", providerReference: reference,
   }});
+  const paymentIds = [payment.id];
+  async function addPayment(amount: number) {
+    const nextReference = `MT-TAILOR-${randomUUID()}`;
+    const nextPayment = await prisma.payment.create({ data: {
+      tailoringQuoteId: quote.id, method: "PAYSTACK", status: "PENDING", amount,
+      currency: "NGN", providerReference: nextReference,
+    }});
+    paymentIds.push(nextPayment.id);
+    return nextReference;
+  }
   created.push(async () => {
-    await prisma.payment.deleteMany({ where: { id: payment.id } });
+    await prisma.payment.deleteMany({ where: { id: { in: paymentIds } } });
     await prisma.tailoringCancellation.deleteMany({ where: { quoteId: quote.id } });
     await prisma.tailoringQuote.deleteMany({ where: { id: quote.id } });
     await prisma.tailoringRequest.deleteMany({ where: { id: request.id } });
     await prisma.user.deleteMany({ where: { id: user.id } });
   });
-  return { user, request, quote, payment, reference };
+  return { user, request, quote, payment, reference, addPayment };
 }
 
 after(async () => {
@@ -127,6 +137,37 @@ describe("Paystack settlement against MySQL", () => {
     assert.equal(await prisma.payment.count({ where: { orderId: fixture.order.id, status: "SUCCESS" } }), 2);
   });
 
+  it("marks an unsuccessful provider verification as failed without crediting the order", async () => {
+    const fixture = await makeOrderFixture();
+    const reference = await fixture.addPayment(1000);
+    assert.deepEqual(await settlePaystackPayment(reference, {
+      reference, amountKobo: 100000, currency: "NGN", successful: false,
+    }), { outcome: "FAILED" });
+    const payment = await prisma.payment.findUniqueOrThrow({ where: { providerReference: reference } });
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: fixture.order.id } });
+    assert.equal(payment.status, "FAILED");
+    assert.equal(Number(order.amountPaid), 0);
+  });
+
+  it("enforces webhook event idempotency with the database unique key", async () => {
+    const eventKey = `integration-${randomUUID()}:charge.success`;
+    const event = await prisma.paymentWebhookEvent.create({ data: {
+      provider: "PAYSTACK", eventKey, eventType: "charge.success",
+      reference: eventKey.split(":")[0], payload: { event: "charge.success" },
+    }});
+    try {
+      await assert.rejects(
+        prisma.paymentWebhookEvent.create({ data: {
+          provider: "PAYSTACK", eventKey, eventType: "charge.success",
+          reference: event.reference, payload: { event: "charge.success" },
+        }}),
+        error => Boolean(error && typeof error === "object" && "code" in error && error.code === "P2002"),
+      );
+    } finally {
+      await prisma.paymentWebhookEvent.delete({ where: { id: event.id } });
+    }
+  });
+
   it("holds a successful payment for review when the stock reservation has expired", async () => {
     const fixture = await makeOrderFixture({ reservationExpiresAt: new Date(Date.now() - 60_000) });
     const reference = await fixture.addPayment(1000);
@@ -156,6 +197,21 @@ describe("Paystack settlement against MySQL", () => {
     assert.equal(Number(quote.amountPaid), 5000);
     assert.equal(request.status, "IN_PRODUCTION");
     assert.ok(request.productionDueAt);
+    assert.equal(await prisma.tailoringUpdate.count({ where: { requestId: fixture.request.id, status: "IN_PRODUCTION" } }), 1);
+  });
+
+  it("serializes simultaneous tailoring deposit/balance callbacks and starts production once", async () => {
+    const fixture = await makeTailoringFixture();
+    const second = await fixture.addPayment(5000);
+    const results = await Promise.all([
+      settlePaystackPayment(fixture.reference, verification(fixture.reference, 500000)),
+      settlePaystackPayment(second, verification(second, 500000)),
+    ]);
+    assert.deepEqual(results.map(result => result.outcome).sort(), ["SETTLED", "SETTLED"]);
+    const quote = await prisma.tailoringQuote.findUniqueOrThrow({ where: { id: fixture.quote.id } });
+    const request = await prisma.tailoringRequest.findUniqueOrThrow({ where: { id: fixture.request.id } });
+    assert.equal(Number(quote.amountPaid), 10000);
+    assert.equal(request.status, "IN_PRODUCTION");
     assert.equal(await prisma.tailoringUpdate.count({ where: { requestId: fixture.request.id, status: "IN_PRODUCTION" } }), 1);
   });
 
