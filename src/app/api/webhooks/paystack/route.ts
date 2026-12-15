@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     }
   }
   try {
-    if (eventType === "charge.success" && reference) {
+    if (["charge.success", "charge.failed"].includes(eventType) && reference) {
       const provider = getPaymentProvider();
       if (!provider) throw new Error("Paystack test provider is not configured.");
       const verified = await provider.verify(reference);
