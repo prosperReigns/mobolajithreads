@@ -33,6 +33,8 @@ export async function settlePaystackPayment(reference: string, verification: Pay
     }
 
     if (payment.orderId) {
+      // Serialize settlements for different attempts against the same order.
+      await tx.$queryRaw`SELECT id FROM `Order` WHERE id = ${payment.orderId} FOR UPDATE`;
       const order = await tx.order.findUnique({ where: { id: payment.orderId }, include: { reservations: true } });
       if (!order || order.origin !== "ONLINE_STORE" || ["CANCELLED", "COMPLETED"].includes(order.status)) {
         await tx.payment.update({ where: { id: payment.id }, data: { status: "REQUIRES_REVIEW", providerTransactionId: verification.transactionId, verifiedAt: new Date(), failureReason: "Order is no longer eligible for automatic settlement." } });
@@ -62,6 +64,8 @@ export async function settlePaystackPayment(reference: string, verification: Pay
     }
 
     if (payment.tailoringQuoteId) {
+      // Serialize deposit/balance settlements against the latest quote balance and cancellation state.
+      await tx.$queryRaw`SELECT id FROM `TailoringQuote` WHERE id = ${payment.tailoringQuoteId} FOR UPDATE`;
       const quote = await tx.tailoringQuote.findUnique({ where: { id: payment.tailoringQuoteId }, include: { request: true } });
       if (!quote || quote.status !== "ACCEPTED") {
         await tx.payment.update({ where: { id: payment.id }, data: { status: "REQUIRES_REVIEW", providerTransactionId: verification.transactionId, verifiedAt: new Date(), failureReason: "Tailoring quotation is no longer eligible for automatic settlement." } });
